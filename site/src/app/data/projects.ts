@@ -556,6 +556,31 @@ const projects = [
       "Yunho Kim", "Nathan Christie", "Alexandria B.", "Caleb Chatters",
       "Callaway Bush", "Cahlil Tillett", "Thai Nguyen", "Tyler Black"
     ]
+  },
+  {
+    "id": 42,
+    "slug": "spindrive",
+    "title": "SPINDRIVE",
+    "tagline": "A split-screen platform fighter where Seraphs battle over upgrade discs.",
+    "description": "Play as androids called Seraphs, fighting to survive within a slowly dying laboratory. Collect upgrade discs to beat out your foes and fly away, and discover the grim truth behind the Seraphs’ creation…",
+    "semester": "Spring 2026",
+    "kind": "semester",
+    "engine": "",
+    "genres": ["Platform Fighter", "Action Roguelike", "Split Screen", "Sci-fi", "Local Multiplayer"],
+    "image": "/assets/spring-2026-spindrive.jpg",
+    "gallery": [
+      "/assets/spring-2026-spindrive-2.jpg",
+      "/assets/spring-2026-spindrive-3.jpg",
+      "/assets/spring-2026-spindrive-4.jpg",
+      "/assets/spring-2026-spindrive-5.jpg",
+      "/assets/spring-2026-spindrive-6.jpg"
+    ],
+    "team": 0,
+    "credits": ["C.T. Kimbrough", "Rawson Blackmon"],
+    "releaseStatus": "Coming soon on Steam",
+    "steamUrl": "https://store.steampowered.com/app/5033500/SPINDRIVE/",
+    "steamVideoUrl": "https://video.akamai.steamstatic.com/store_trailers/5033500/389492358/bd489d6470cc6d13704b8d12a19728c3012e74b6/1787720600/hls_264_master.m3u8",
+    "steamVideoThumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257408748/1cc0946a96c545c91ded32b73231b76b0988113e/movie_600x337.jpg"
   }
 ];
 

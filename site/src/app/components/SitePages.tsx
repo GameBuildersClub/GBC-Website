@@ -63,7 +63,8 @@ const STORES = [{ id: "itch", label: "itch.io" }, { id: "steam", label: "Steam" 
 const gamePlayTypes = (g: Game): string[] => {
   const t: string[] = [];
   if (g.itchEmbedUrl) t.push("web");
-  if (g.steamUrl || (g.itchUrl && !g.itchEmbedUrl)) t.push("downloadable");
+  const releasedOnSteam = g.steamUrl && g.releaseStatus !== "Coming soon on Steam";
+  if (releasedOnSteam || (g.itchUrl && !g.itchEmbedUrl)) t.push("downloadable");
   return t;
 };
 const gameStores = (g: Game): string[] => {
@@ -548,7 +549,7 @@ export function GameDetailPage({ slug }: { slug: string }) {
             <div className="game-detail-info">
               <section><h2>Team</h2>{game.credits ? <ul className="credit-list">{game.credits.map((name) => <li key={name}>{name}</li>)}</ul> : <p>{game.team > 0 ? `${game.team} club members` : "Team info unavailable"}</p>}</section>
               <section><h2>Genres</h2><div className="game-tags">{game.genres.map((genre) => <span key={genre} className="tag-chip">{genre}</span>)}</div></section>
-              <section><h2>Details</h2><div className="gp-meta"><div className="gp-meta-row"><span>Semester{(game.semesters?.length ?? 1) > 1 ? "s" : ""}</span><span>{(game.semesters ?? [game.semester]).join(", ")}</span></div><div className="gp-meta-row"><span>Format</span><span>{KINDS.find((k) => k.id === game.kind)?.label ?? game.kind}</span></div><div className="gp-meta-row"><span>Engine</span><span>{ENGINES.find((e) => e.id === game.engine)?.label ?? game.engine} {game.engineVersion}</span></div></div></section>
+              <section><h2>Details</h2><div className="gp-meta"><div className="gp-meta-row"><span>Semester{(game.semesters?.length ?? 1) > 1 ? "s" : ""}</span><span>{(game.semesters ?? [game.semester]).join(", ")}</span></div><div className="gp-meta-row"><span>Format</span><span>{KINDS.find((k) => k.id === game.kind)?.label ?? game.kind}</span></div><div className="gp-meta-row"><span>Engine</span><span>{ENGINES.find((e) => e.id === game.engine)?.label ?? (game.engine || "Not listed")} {game.engineVersion}</span></div></div></section>
             </div>
           </div>
         </section>
