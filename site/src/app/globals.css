@@ -482,7 +482,7 @@ p { margin: 0; }
   pointer-events: none;
 }
 
-/* ====== About Us block (from Design-2) ====== */
+/* ====== About ====== */
 .about-block {
   display: grid;
   grid-template-columns: 1fr 498px;
@@ -505,18 +505,6 @@ p { margin: 0; }
   color: var(--c-red);
   margin-bottom: 24px;
 }
-.about-panel {
-  background: var(--c-red);
-  color: #fff;
-  padding: 36px 40px;
-  border-radius: 6px;
-  font-size: 20px;
-  line-height: 1.5;
-  border: 3px solid var(--c-ink);
-  box-shadow: 8px 8px 0 var(--c-ink);
-}
-.about-panel p + p { margin-top: 1em; }
-.about-panel-cta { margin-top: 24px; }
 .about-photo {
   width: 100%;
   height: 665px;
@@ -524,12 +512,6 @@ p { margin: 0; }
   background-position: center;
   border-radius: 4px;
   box-shadow: var(--shadow-card);
-}
-/* holds a fill <Image> rather than a CSS background, so the 1.2 MB source gets
-   resized by the image optimizer instead of shipping whole */
-.about-photo-founders {
-  position: relative;
-  overflow: hidden;
 }
 .about-photo-caption {
   font-family: var(--f-body);
@@ -2084,11 +2066,6 @@ p { margin: 0; }
   background: rgba(255,255,255,0.12);
   border-color: #fff;
   color: #fff;
-}
-.about-panel-button {
-  background: #fff;
-  color: var(--c-red);
-  border-color: #fff;
 }
 .stats-band,
 .values-band,
