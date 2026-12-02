@@ -23,6 +23,10 @@ type Game = {
   gallery?: string[];
   featured?: boolean;
   team: number;
+  description?: string;
+  credits?: string[];
+  engineVersion?: string;
+  releaseStatus?: string;
   itchUrl?: string;
   itchEmbedUrl?: string;
   steamUrl?: string;
@@ -51,7 +55,7 @@ const ENGINES = [
   { id: "unreal", label: "Unreal", icon: null },
   { id: "custom", label: "Other", icon: null },
 ];
-const SEMESTERS = ["Spring 2026", "Fall 2025", "Spring 2025", "Fall 2024", "Spring 2024", "Fall 2023", "Spring 2023"];
+const SEMESTERS = [...new Set(GAMES.flatMap((game) => game.semesters ?? [game.semester]))].sort((a, b) => semesterRank(b) - semesterRank(a));
 
 const KINDS = [{ id: "semester", label: "Long-Term Project" }, { id: "jam", label: "Game Jam" }];
 const PLAY_TYPES = [{ id: "web", label: "Play in Browser" }, { id: "downloadable", label: "Downloadable" }];
@@ -81,16 +85,16 @@ const OFFICERS = [
   { name: "Cal", initials: "C", role: "Workshops Officer" },
   { name: "Divesh", initials: "D", role: "Web Dev Officer" },
 ];
-const MEETINGS = [{ day: "Wednesday", kind: "Workshop / Social / Project Work", time: "6:30 - 8:00 PM", location: "SLC 345 · Hybrid" }];
+const MEETING = { day: "Wednesday", kind: "Workshop / Social / Project Work", time: "6:30 - 8:00 PM", location: "SLC 345 (hybrid)" };
 const CLUB_FOUNDED = 2021;
-const CLUB_STATS: [IconName, string, string][] = [
-  ["controller", "30+", "Games Built"],
-  ["users", "200+", "Active Members"],
-  ["code", `${new Date().getFullYear() - CLUB_FOUNDED}`, "Years Running"],
+const STEPS = [
+  { when: "Start here", title: "Join the Discord", body: "Find project channels, voice rooms, and jam announcements.", href: "https://discord.gg/ZZU5xQbv8K", action: "Join Discord" },
+  { when: "Week 1", title: "Intro night", body: "Meet the club and hear how teams form for the semester." },
+  { when: "Week 2", title: "Pitch night", body: "Project leads present their game ideas. Tell us which teams you would like to join on the interest form.", href: "/assets/gbc-pitch-template.docx", action: "Download pitch template (Word)", download: true },
+  { when: "Week 3", title: "Team announcements", body: "Find out which team you are on and start working on your game together." },
 ];
-const STEPS = [{ num: "01", title: "Join the Discord", body: "The fastest way in. Project channels, voice rooms, jam announcements all live there." }, { num: "02", title: "Week 1 is intro night", body: "Come meet the club, learn how the semester works, and get familiar with the project process." }, { num: "03", title: "Week 2 is pitch night", body: "Project leads pitch their game ideas, then members pick preferences through a Google Form." }, { num: "04", title: "Week 3 is team announcements", body: "Teams are announced based on what people selected, then project work days begin." }];
 const SOCIALS = [
-  { id: "discord", label: "Discord", handle: "Join the server — primary hub", href: "https://discord.gg/ZZU5xQbv8K" },
+  { id: "discord", label: "Discord", handle: "Join the club server", href: "https://discord.gg/ZZU5xQbv8K" },
   { id: "instagram", label: "Instagram", handle: "@gamebuildersclub", href: "https://www.instagram.com/gamebuildersclub/" },
 ];
 
@@ -127,12 +131,12 @@ function Icon({ name, size = 18, stroke = 2 }: { name: IconName; size?: number; 
 function Nav() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const links = [{ href: "/", label: "Home" }, { href: "/games", label: "Games" }, { href: "/about", label: "About Us" }, { href: "/how-it-works", label: "How it Works" }, { href: "/frequently-asked-questions", label: "FAQ" }, { href: "/contact", label: "Contact" }];
-  return <nav className="nav"><div className="nav-inner"><Link href="/" className="nav-brand"><Image src={asset("logo.svg")} alt="GBC" width={40} height={40} /><span>Game Builders Club</span></Link><div className="nav-links">{links.map((l) => <Link key={l.href} href={l.href} className={`nav-link ${pathname === l.href ? "active" : ""}`}>{l.label}</Link>)}</div><div className="nav-socials"><a href="https://www.instagram.com/gamebuildersclub/" className="nav-social" aria-label="Instagram" target="_blank" rel="noreferrer"><Icon name="instagram" size={22} /></a><a href="https://discord.gg/ZZU5xQbv8K" className="nav-social" aria-label="Discord" target="_blank" rel="noreferrer"><Icon name="discord" size={22} /></a><button type="button" className="nav-hamburger" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Icon name="menu" size={22} /></button></div></div>{menuOpen && <div className="nav-mobile-overlay" onClick={() => setMenuOpen(false)}><div className="nav-mobile-menu" onClick={(e) => e.stopPropagation()}><div className="nav-mobile-head"><Link href="/" className="nav-brand" onClick={() => setMenuOpen(false)}><Image src={asset("logo.svg")} alt="GBC" width={40} height={40} /><span>Game Builders Club</span></Link><button type="button" className="nav-mobile-close" aria-label="Close menu" onClick={() => setMenuOpen(false)}><Icon name="x" size={20} /></button></div><div className="nav-mobile-links">{links.map((l) => <Link key={l.href} href={l.href} className={`nav-mobile-link ${pathname === l.href ? "active" : ""}`} onClick={() => setMenuOpen(false)}>{l.label}</Link>)}</div><div className="nav-mobile-socials"><a href="https://www.instagram.com/gamebuildersclub/" aria-label="Instagram" target="_blank" rel="noreferrer"><Icon name="instagram" size={22} /></a><a href="https://discord.gg/ZZU5xQbv8K" aria-label="Discord" target="_blank" rel="noreferrer"><Icon name="discord" size={22} /></a></div></div></div>}</nav>;
+  const links = [{ href: "/", label: "Home" }, { href: "/games", label: "Games" }, { href: "/about", label: "About Us" }, { href: "/contact", label: "FAQ & Contact" }];
+  return <nav className="nav"><div className="nav-inner"><Link href="/" className="nav-brand"><Image src={asset("logo.svg")} alt="GBC" width={40} height={40} /><span>Game Builders Club</span></Link><div className="nav-links">{links.map((l) => <Link key={l.href} href={l.href} className={`nav-link ${pathname === l.href ? "active" : ""}`}>{l.label}</Link>)}</div><div className="nav-socials"><a href="https://discord.gg/ZZU5xQbv8K" className="nav-social" aria-label="Discord" target="_blank" rel="noreferrer"><Icon name="discord" size={22} /></a><button type="button" className="nav-hamburger" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Icon name="menu" size={22} /></button></div></div>{menuOpen && <div className="nav-mobile-overlay" onClick={() => setMenuOpen(false)}><div className="nav-mobile-menu" onClick={(e) => e.stopPropagation()}><div className="nav-mobile-head"><Link href="/" className="nav-brand" onClick={() => setMenuOpen(false)}><Image src={asset("logo.svg")} alt="GBC" width={40} height={40} /><span>Game Builders Club</span></Link><button type="button" className="nav-mobile-close" aria-label="Close menu" onClick={() => setMenuOpen(false)}><Icon name="x" size={20} /></button></div><div className="nav-mobile-links">{links.map((l) => <Link key={l.href} href={l.href} className={`nav-mobile-link ${pathname === l.href ? "active" : ""}`} onClick={() => setMenuOpen(false)}>{l.label}</Link>)}</div><div className="nav-mobile-socials"><a href="https://discord.gg/ZZU5xQbv8K" aria-label="Discord" target="_blank" rel="noreferrer"><Icon name="discord" size={22} /></a></div></div></div>}</nav>;
 }
 
 function Footer() {
-  return <footer className="footer"><div className="footer-inner"><div><div className="footer-brand-row"><Image src={asset("logo.svg")} alt="GBC" width={40} height={40} /><div><strong>Game Builders Club</strong><br /><span>University of Georgia · est. 2021</span></div></div><p>A student-run club for making games at UGA. Designers, programmers, artists, writers and musicians, all welcome.</p></div><FooterLinks title="Site" links={[["Home", "/"], ["Games", "/games"], ["About Us", "/about"], ["How it Works", "/how-it-works"], ["FAQ", "/frequently-asked-questions"], ["Contact", "/contact"]]} /><FooterLinks title="Find Us" links={[["Discord", "https://discord.gg/ZZU5xQbv8K"], ["Instagram", "https://www.instagram.com/gamebuildersclub/"]]} /></div><div className="footer-bottom"><span>© 2026 Game Builders Club · University of Georgia · Built by members, for members.</span><div className="footer-socials"><a href="https://discord.gg/ZZU5xQbv8K" aria-label="Discord" target="_blank" rel="noreferrer"><Icon name="discord" size={16} /></a><a href="https://www.instagram.com/gamebuildersclub/" aria-label="Instagram" target="_blank" rel="noreferrer"><Icon name="instagram" size={16} /></a></div></div></footer>;
+  return <footer className="footer"><div className="footer-inner"><div><div className="footer-brand-row"><Image src={asset("logo.svg")} alt="GBC" width={40} height={40} /><div><strong>Game Builders Club</strong><br /><span>University of Georgia, est. 2021</span></div></div><p>A student-run club for making games at UGA. Designers, programmers, artists, writers and musicians, all welcome.</p></div><FooterLinks title="Site" links={[["Home", "/"], ["Games", "/games"], ["About Us", "/about"], ["FAQ & Contact", "/contact"]]} /></div><div className="footer-bottom"><span>© 2026 Game Builders Club at the University of Georgia.</span><div className="footer-socials"><a href="https://discord.gg/ZZU5xQbv8K" aria-label="Discord" target="_blank" rel="noreferrer"><Icon name="discord" size={16} /></a><a href="https://www.instagram.com/gamebuildersclub/" aria-label="Instagram" target="_blank" rel="noreferrer"><Icon name="instagram" size={16} /></a></div></div></footer>;
 }
 
 function FooterLinks({ title, links }: { title: string; links: string[][] }) {
@@ -208,8 +212,8 @@ export function HomePage() {
     );
     return () => clearInterval(t);
   }, [paused]);
-  const recent = SORTED_GAMES.slice(0, 4);
-  return <PageShell><main className="page-enter"><section className="hero-carousel" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>{HERO_SLIDES.map((s, i) => <div key={s.caption} className={`hero-slide ${i === slide ? "active" : ""}`}><div className="hero-slide-bg">{i <= reach && <Image src={s.image} alt={s.caption} fill sizes="100vw" priority={i === 0} style={{ objectFit: "cover" }} />}</div></div>)}<div className="hero-content"><h1 className="hero-club-name fade-up"><span className="hero-word">Game</span>{" "}<span className="hero-word hero-word-shift">Builders</span>{" "}<span className="hero-word hero-word-last">Club</span></h1><p className="hero-tagline fade-up fade-up-1"><em>Building games together at the University of Georgia.</em></p><div className="hero-actions"><Link href="/how-it-works" className="btn btn-lg"><Icon name="users" size={20} /> Join the club</Link><Link href="/games" className="btn btn-lg hero-secondary">See our games <Icon name="arrow-right" size={18} /></Link></div></div><div className="hero-indicator">{HERO_SLIDES.map((_, i) => <button type="button" key={i} className={i === slide ? "active" : ""} onClick={() => goTo(i)} aria-label={`Slide ${i + 1}`} aria-current={i === slide} />)}</div></section><Marquee /><AboutPreview /><Stats /><RecentGames games={recent} /></main></PageShell>;
+  const recent = SORTED_GAMES.slice(0, 8);
+  return <PageShell><main className="page-enter"><section className="hero-carousel" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>{HERO_SLIDES.map((s, i) => <div key={s.caption} className={`hero-slide ${i === slide ? "active" : ""}`}><div className="hero-slide-bg">{i <= reach && <Image src={s.image} alt={s.caption} fill sizes="100vw" priority={i === 0} style={{ objectFit: "cover" }} />}</div></div>)}<div className="hero-content"><h1 className="hero-club-name fade-up"><span className="hero-word">Game</span>{" "}<span className="hero-word hero-word-shift">Builders</span>{" "}<span className="hero-word hero-word-last">Club</span></h1><div className="hero-actions"><a href="https://discord.gg/ZZU5xQbv8K" className="btn btn-lg" target="_blank" rel="noreferrer"><Icon name="discord" size={20} /> Join Discord</a><Link href="/games" className="btn btn-lg hero-secondary">See our games</Link></div></div><div className="hero-indicator">{HERO_SLIDES.map((_, i) => <button type="button" key={i} className={i === slide ? "active" : ""} onClick={() => goTo(i)} aria-label={`Slide ${i + 1}`} aria-current={i === slide} />)}</div></section><Marquee /><AboutPreview /><Stats /><RecentGames games={recent} /></main></PageShell>;
 }
 
 function Marquee() {
@@ -218,18 +222,20 @@ function Marquee() {
   return (
     <div className="marquee" aria-hidden>
       <div className="marquee-track">
-        {loop.map((t, i) => <span key={i} className="marquee-item">{t}<span className="marquee-dot">◆</span></span>)}
+        {loop.map((t, i) => <span key={i} className="marquee-item">{t}</span>)}
       </div>
     </div>
   );
 }
 
 function AboutPreview() {
-  return <section className="section section-cream"><div className="container"><div className="about-block"><div className="about-text-wrap"><h2 className="about-title">About Us</h2><div className="about-panel"><p>Since 2021, the University of Georgia&apos;s Game Builders Club has been dedicated to helping students learn all there is to know about video game design. GBC is centered primarily around video game programming, art, music, and theory, and requires <strong>NO prior experience</strong> with any of these to participate.</p><p>Whether you are interested in building games, composing music, modeling props, drawing sprites, or if you just love video games, you have come to the right place!</p><div className="about-panel-cta"><Link href="/about" className="btn about-panel-button">More about the club <Icon name="arrow-right" size={16} /></Link></div></div></div><div><div className="about-photo about-photo-founders"><Image src={asset("founders.jpg")} alt="Original Founders of GBC" fill sizes="(max-width: 900px) 100vw, 50vw" style={{ objectFit: "cover" }} /></div><div className="about-photo-caption">Original Founders of GBC</div></div></div></div></section>;
+  return <section className="section section-cream"><div className="container"><div className="about-block"><div className="about-text-wrap"><h2 className="about-title">About Us</h2><div className="about-panel"><p>Since 2021, the University of Georgia&apos;s Game Builders Club has been dedicated to helping students learn all there is to know about video game design. GBC is centered primarily around video game programming, art, music, and theory, and requires <strong>NO prior experience</strong> with any of these to participate.</p><p>Whether you are interested in building games, composing music, modeling props, drawing sprites, or if you just love video games, you have come to the right place!</p><div className="about-panel-cta"><Link href="/about" className="btn about-panel-button">More about the club</Link></div></div></div><div><div className="about-photo about-photo-founders"><Image src={asset("founders.jpg")} alt="Original Founders of GBC" fill sizes="(max-width: 900px) 100vw, 50vw" style={{ objectFit: "cover" }} /></div><div className="about-photo-caption">Original Founders of GBC</div></div></div></div></section>;
 }
 
 function Stats() {
-  return <section className="stats-band"><div className="container"><div className="stats">{CLUB_STATS.map(([icon, n, l]) => <div className="stat" key={l}><div className="stat-icon"><Icon name={icon} size={32} /></div><div className="stat-number">{n}</div><div className="stat-label">{l}</div></div>)}</div></div></section>;
+  return <section className="stats-band"><div className="container club-facts">
+    <p><strong>200+</strong> active members have built <strong>30+</strong> games since <strong>{CLUB_FOUNDED}</strong>.</p>
+  </div></section>;
 }
 
 function RecentGames({ games }: { games: Game[] }) {
@@ -245,13 +251,10 @@ function RecentGames({ games }: { games: Game[] }) {
   useEffect(() => { updateNav(); window.addEventListener("resize", updateNav); return () => window.removeEventListener("resize", updateNav); }, []);
   const scroll = (dir: number) => { const el = trackRef.current; if (!el) return; el.scrollBy({ left: dir * 320, behavior: "smooth" }); };
   return (
-    <section className="section section-cream"><div className="container"><div className="section-head"><div><h2 className="section-title dark">Latest releases</h2></div><Link href="/games" className="btn btn-ghost">All games <Icon name="arrow-right" size={16} /></Link></div><div className="recent-carousel"><button type="button" className={`recent-arrow recent-arrow-prev${canPrev ? "" : " disabled"}`} aria-label="Previous" onClick={() => scroll(-1)}><Icon name="chevron-right" size={18} /></button><div className="recent-games-row" ref={trackRef} onScroll={updateNav}>{games.map((g, i) => <GameCard key={g.id} game={g} priority={i === 0} />)}</div><button type="button" className={`recent-arrow${canNext ? "" : " disabled"}`} aria-label="Next" onClick={() => scroll(1)}><Icon name="chevron-right" size={18} /></button></div></div></section>
+    <section className="section section-cream"><div className="container"><div className="section-head"><div><h2 className="section-title dark">Recent projects</h2></div><Link href="/games" className="btn btn-ghost">All games</Link></div><div className="recent-carousel"><button type="button" className={`recent-arrow recent-arrow-prev${canPrev ? "" : " disabled"}`} aria-label="Previous" onClick={() => scroll(-1)}><Icon name="chevron-right" size={18} /></button><div className="recent-games-row" ref={trackRef} onScroll={updateNav}>{games.map((g, i) => <GameCard key={g.id} game={g} priority={i === 0} />)}</div><button type="button" className={`recent-arrow${canNext ? "" : " disabled"}`} aria-label="Next" onClick={() => scroll(1)}><Icon name="chevron-right" size={18} /></button></div></div></section>
   );
 }
 
-function BottomCta() {
-  return <section className="bottom-cta-wrap"><div className="container"><div className="bottom-cta"><div><h2>No experience? <span>Perfect.</span><br />Most of us started here</h2><p>Hop in our Discord, come to a Wednesday meeting, or just lurk for a week.</p></div><div className="bottom-cta-actions"><a href="https://discord.gg/ZZU5xQbv8K" className="btn btn-discord btn-lg" target="_blank" rel="noreferrer"><Icon name="discord" size={20} /> Join Discord</a><Link href="/how-it-works" className="btn btn-lg bottom-cta-secondary">How it works <Icon name="arrow-right" size={18} /></Link></div></div></div></section>;
-}
 
 type SortOrder = "recent" | "oldest" | "az" | "za";
 const SORT_OPTIONS: { id: SortOrder; label: string }[] = [
@@ -348,13 +351,13 @@ export function GamesPage() {
         <section className="games-main">
           <div className="games-top">
             <div>
-              <div className="games-title-block"><h1>Games</h1><p>Browse club projects, jams, and long-term games by semester, engine, and play type.</p></div>
+              <div className="games-title-block"><h1>Games</h1></div>
             </div>
             <div className="games-top-right">
               <button type="button" className="filters-trigger mobile-trigger" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(true)}>
                 <Icon name="menu" size={15} /> Filters{filterCount > 0 && <span className="filter-count-badge">{filterCount}</span>}
               </button>
-              <div className="search-bar"><Icon name="search" size={20} /><input value={search} onChange={(e) => { setSearch(e.target.value); }} placeholder="Search — use commas to combine" aria-label="Search games" />{search && <button type="button" onClick={() => { setSearch(""); }} aria-label="Clear search"><Icon name="x" size={16} /></button>}</div>
+              <div className="search-bar"><Icon name="search" size={20} /><input value={search} onChange={(e) => { setSearch(e.target.value); }} placeholder="Search games (comma-separated)" aria-label="Search games" />{search && <button type="button" onClick={() => { setSearch(""); }} aria-label="Clear search"><Icon name="x" size={16} /></button>}</div>
             </div>
           </div>
           <div className="results-meta">
@@ -412,7 +415,7 @@ function GameEmbed({ url, title }: { url: string; title: string }) {
       </div>
       <div className="game-embed-frame" ref={frameRef}>
         {playing
-          ? <iframe src={url} title={`${title} — play in browser`} sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-forms" allow="autoplay; fullscreen *; gamepad; gyroscope; accelerometer; xr; cross-origin-isolated; web-share" allowFullScreen />
+          ? <iframe src={url} title={`Play ${title} in browser`} sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-forms" allow="autoplay; fullscreen *; gamepad; gyroscope; accelerometer; xr; cross-origin-isolated; web-share" allowFullScreen />
           : <div className="game-embed-placeholder"><button type="button" className="play-in-browser-btn" onClick={() => setPlaying(true)}><Icon name="controller" size={22} />Play in browser</button></div>}
       </div>
     </section>
@@ -446,7 +449,7 @@ export function GameDetailPage({ slug }: { slug: string }) {
                     {isVideoActive
                       ? <SteamVideo videoUrl={game.steamVideoUrl!} thumb={game.steamVideoThumb} steamUrl={game.steamUrl!} />
                       : activeImage
-                        ? <div key={activeImage} className="game-detail-cover-image"><Image src={activeImage} alt="" fill sizes="(max-width: 900px) 100vw, 60vw" style={{ objectFit: "cover" }} /></div>
+                        ? <div key={activeImage} className="game-detail-cover-image"><Image src={activeImage} alt={`${game.title}, screenshot ${imageIndex + 1}`} fill sizes="(max-width: 900px) 100vw, 60vw" style={{ objectFit: "cover" }} /></div>
                         : <div className="game-detail-cover-empty"><span>{game.title}</span></div>}
                   </div>
                   {totalSlides > 1 && <>
@@ -472,17 +475,19 @@ export function GameDetailPage({ slug }: { slug: string }) {
               <aside className="game-detail-side">
                 {game.image && <div className="game-detail-poster"><Image src={game.image} alt={game.title} fill sizes="(max-width: 900px) 100vw, 40vw" style={{ objectFit: "cover" }} /></div>}
                 <p>{game.tagline}</p>
+                {game.description && <p className="game-synopsis">{game.description}</p>}
+                {game.releaseStatus && <strong className="release-status">{game.releaseStatus}</strong>}
                 <div className="game-store-actions">
-                  {game.steamUrl && <a className="store-badge store-badge-steam" href={game.steamUrl} target="_blank" rel="noreferrer"><Icon name="steam" size={24} /><span><small>Available on</small>Steam</span></a>}
-                  {game.itchUrl && <a className="store-badge store-badge-itch" href={game.itchUrl} target="_blank" rel="noreferrer" title="Available on itch.io"><Icon name="itch" size={24} /><span><small>Available on</small>itch.io</span></a>}
+                  {game.steamUrl && <a className="store-badge store-badge-steam" href={game.steamUrl} target="_blank" rel="noreferrer"><Icon name="steam" size={24} /><span>Steam</span></a>}
+                  {game.itchUrl && <a className="store-badge store-badge-itch" href={game.itchUrl} target="_blank" rel="noreferrer" title="Available on itch.io"><Icon name="itch" size={24} /><span>itch.io</span></a>}
                 </div>
               </aside>
             </div>
             {game.itchEmbedUrl && <GameEmbed url={game.itchEmbedUrl} title={game.title} />}
             <div className="game-detail-info">
-              <section><h2>Team</h2><p>{game.team > 0 ? `${game.team} club members` : "Team info unavailable"}</p></section>
+              <section><h2>Team</h2>{game.credits ? <ul className="credit-list">{game.credits.map((name) => <li key={name}>{name}</li>)}</ul> : <p>{game.team > 0 ? `${game.team} club members` : "Team info unavailable"}</p>}</section>
               <section><h2>Genres</h2><div className="game-tags">{game.genres.map((genre) => <span key={genre} className="tag-chip">{genre}</span>)}</div></section>
-              <section><h2>Details</h2><div className="gp-meta"><div className="gp-meta-row"><span>Semester{(game.semesters?.length ?? 1) > 1 ? "s" : ""}</span><span>{(game.semesters ?? [game.semester]).join(", ")}</span></div><div className="gp-meta-row"><span>Format</span><span>{KINDS.find((k) => k.id === game.kind)?.label ?? game.kind}</span></div><div className="gp-meta-row"><span>Engine</span><span>{ENGINES.find((e) => e.id === game.engine)?.label ?? game.engine}</span></div></div></section>
+              <section><h2>Details</h2><div className="gp-meta"><div className="gp-meta-row"><span>Semester{(game.semesters?.length ?? 1) > 1 ? "s" : ""}</span><span>{(game.semesters ?? [game.semester]).join(", ")}</span></div><div className="gp-meta-row"><span>Format</span><span>{KINDS.find((k) => k.id === game.kind)?.label ?? game.kind}</span></div><div className="gp-meta-row"><span>Engine</span><span>{ENGINES.find((e) => e.id === game.engine)?.label ?? game.engine} {game.engineVersion}</span></div></div></section>
             </div>
           </div>
         </section>
@@ -493,95 +498,105 @@ export function GameDetailPage({ slug }: { slug: string }) {
 
 function FilterGroup({ title, items, active, onToggle }: { title: string; items: { id: string; label: string; count: number; icon?: string | null }[]; active: Set<string>; onToggle: (id: string) => void }) {
   const [open, setOpen] = useState(true);
-  return <div className="filter-group"><button className={`filter-group-head ${open ? "open" : ""}`} onClick={() => setOpen(!open)}><span className="arrow"><Icon name="chevron-right" size={12} stroke={3} /></span>{title}</button>{open && <div className="filter-options">{items.filter((i) => i.count > 0).map((i) => <button type="button" key={i.id} className={`filter-option ${active.has(i.id) ? "active" : ""}`} onClick={() => onToggle(i.id)}>{i.icon && <span className="filter-icon"><Image src={i.icon} alt="" width={16} height={16} /></span>}<span className="label">{i.label}</span><span className="badge">{i.count}</span></button>)}</div>}</div>;
+  return <div className="filter-group"><button type="button" aria-expanded={open} className={`filter-group-head ${open ? "open" : ""}`} onClick={() => setOpen(!open)}><span className="arrow"><Icon name="chevron-right" size={12} stroke={3} /></span>{title}</button>{open && <div className="filter-options">{items.filter((i) => i.count > 0).map((i) => <button type="button" key={i.id} className={`filter-option ${active.has(i.id) ? "active" : ""}`} onClick={() => onToggle(i.id)}>{i.icon && <span className="filter-icon"><Image src={i.icon} alt="" width={16} height={16} /></span>}<span className="label">{i.label}</span><span className="badge">{i.count}</span></button>)}</div>}</div>;
 }
 
 export function AboutPage() {
-  return <PageShell><main className="page-enter standard-page"><PhotoHero title="About" /><section className="section"><div className="container"><div className="about-block"><div className="about-text-wrap story-copy"><h2 className="about-title">Our Story</h2><p>Game Builders Club was founded in 2021 by a handful of UGA students who wanted to make games and couldn&apos;t wait for industry jobs to do it. Five years later we&apos;re still small enough that everyone knows everyone, and big enough to pull off ambitious projects.</p><p>We meet once a week, run jams, and ship a class of games every semester. No competitive selection - if you want to make games, you belong here.</p><Link href="/how-it-works" className="btn">How to join <Icon name="arrow-right" size={16} /></Link></div><div><div className="about-photo story-photo"><Image src={asset("founders.jpg")} alt="Original Founders of GBC" fill sizes="(max-width: 900px) 100vw, 40vw" style={{ objectFit: "cover" }} /></div><div className="about-photo-caption">Original Founders of GBC</div></div></div></div></section><Values /><Officers /><section className="red-stats"><div className="container">{CLUB_STATS.map(([, n, l]) => <div key={l}><strong>{n}</strong><span>{l}</span></div>)}</div></section></main></PageShell>;
+  return <PageShell><main className="page-enter standard-page"><PhotoHero title="About" /><section className="section"><div className="container"><div className="about-block"><div className="about-text-wrap story-copy"><h2 className="about-title">Our Story</h2><p>Game Builders Club was founded in 2021 by a handful of UGA students who wanted to make games and couldn&apos;t wait for industry jobs to do it. Five years later we&apos;re still small enough that everyone knows everyone, and big enough to pull off ambitious projects.</p><p>We meet once a week, run jams, and ship a class of games every semester. No competitive selection - if you want to make games, you belong here.</p><Link href="/about#how-to-join" className="btn">How to join</Link></div><div><div className="about-photo story-photo"><Image src={asset("founders.jpg")} alt="Original Founders of GBC" fill sizes="(max-width: 900px) 100vw, 40vw" style={{ objectFit: "cover" }} /></div><div className="about-photo-caption">Original Founders of GBC</div></div></div></div></section><JoiningSection /><Meetings /><WhatWeDo /><Officers /><Stats /></main></PageShell>;
 }
 
-function PhotoHero({ title, body }: { title: string; body?: string }) {
-  return <section className="photo-hero"><div className="photo-hero-bg"><Image src={asset("showcase.jpg")} alt="" fill sizes="100vw" style={{ objectFit: "cover" }} priority /></div><div className="container"><h1>{title}</h1>{body && <p>{body}</p>}</div></section>;
-}
-
-function Values() {
-  return <section className="values-band"><div className="container"><h2 className="section-title">What GBC is built on</h2><div className="value-grid">{[["01", "Ship something", "We focus on finishing. Smaller scope, real game, something you can actually show people."], ["02", "Cross-discipline", "Games need more than code. We connect programmers, artists, writers, and composers from the start."], ["03", "Open to everyone", "Never made a game before? That’s fine. Everyone starts somewhere, and we make sure you’re not starting alone."]].map(([n, t, b]) => <div className="value-card" key={n}><strong>{n}</strong><h3>{t}</h3><p>{b}</p></div>)}</div></div></section>;
+function PhotoHero({ title }: { title: string }) {
+  return <section className="photo-hero"><div className="photo-hero-bg"><Image src={asset("showcase.jpg")} alt="" fill sizes="100vw" style={{ objectFit: "cover" }} priority /></div><div className="container"><h1>{title}</h1></div></section>;
 }
 
 function Officers() {
   return <section className="section"><div className="container"><h2 className="section-title">The 2026-27 board</h2><div className="officer-grid">{OFFICERS.map((o) => <div className="officer-card" key={o.role}><div>{o.initials}</div><section><h5>{o.name}</h5><p>{o.role}</p></section></div>)}</div></div></section>;
 }
 
-export function HowPage() {
-  return <PageShell><main className="page-enter standard-page"><PhotoHero title="How It Works" body="Membership is free. No application. Most members are on a team within their first three weeks." /><section className="section"><div className="container"><h2 className="section-title dark">How to get involved</h2><div className="steps-list">{STEPS.map((s) => <div key={s.num} className="step-card"><div className="num">{s.num}</div><h4>{s.title}</h4><p>{s.body}</p></div>)}</div><div className="join-actions"><a href="https://discord.gg/ZZU5xQbv8K" className="btn btn-discord btn-lg" target="_blank" rel="noreferrer"><Icon name="discord" size={20} /> Join Discord</a><a href="/assets/gbc-pitch-template.docx" className="btn btn-ghost btn-lg" download><Icon name="download" size={20} /> Pitch Template</a></div></div></section><Meetings /><WhatWeDo /><BottomCta /></main></PageShell>;
+function JoiningSection() {
+  return (
+    <section id="how-to-join" className="section">
+      <div className="container joining-layout">
+        <div>
+          <h2 className="section-title dark">How to get involved</h2>
+          <p className="joining-intro">Membership is free. Come to intro night or join the Discord to find a project.</p>
+        </div>
+        <ol className="semester-timeline">
+          {STEPS.map((step) => (
+            <li key={step.when}>
+              <span className="timeline-when">{step.when}</span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+                {step.href && <a href={step.href} download={step.download} className="timeline-action">{step.action}</a>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
 }
 
 function Meetings() {
-  return <section className="meetings-band"><div className="container"><h2 className="section-title dark">Meeting Information</h2><div className="meeting-grid">{MEETINGS.map((m) => <div key={m.kind} className="meeting-card"><div className="kind">{m.kind}</div><div className="day">{m.day}</div><div className="time"><Icon name="clock" size={14} /> {m.time}</div><div className="location"><Icon name="pin" size={14} /> {m.location}</div></div>)}</div></div></section>;
+  return (
+    <section className="meetings-band">
+      <div className="container weekly-meeting">
+        <h2 className="section-title dark">Weekly meeting</h2>
+        <div>
+          <p className="meeting-time">{MEETING.day}, {MEETING.time}</p>
+          <p>{MEETING.location}</p>
+          <p>{MEETING.kind}</p>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 function WhatWeDo() {
-  return <section className="section"><div className="container"><h2 className="section-title dark">What we do each semester</h2><div className="value-grid">{[["controller", "Long-Term Projects", "Teams of 4-8 build larger games across a semester or longer timeline. We pair leads with newcomers."], ["sparkle", "Game Jams", "A weekend of caffeine, pixel art and last-minute scope cuts. We run 3 per year."], ["code", "Workshops", "Bring-a-laptop sessions: shaders, level design, music for games, marketing on itch."]].map(([i, t, b]) => <div className="simple-card" key={t}><div><Icon name={i as IconName} size={22} /></div><h3>{t}</h3><p>{b}</p></div>)}</div></div></section>;
-}
-
-export function FaqPage() {
-  const [open, setOpen] = useState(0);
-  return <PageShell><main className="page-enter standard-page"><PhotoHero title="Frequently Asked Questions" body="Have a question about our club? Here are the most frequent ones - if yours isn&apos;t here, ping us on Discord or via the contact page." /><section className="section faq-section"><div className="faq-list"><h2 className="section-title dark" style={{ marginBottom: "32px" }}>Questions</h2>{faqs.map((item, i) => { const isOpen = open === i; return <div key={item.q} className={`faq-item ${isOpen ? "open" : ""}`}><button type="button" className="faq-q" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen ? "true" : "false"}><span>{item.q}</span><span className="faq-icon" /></button>{isOpen && <div className="faq-a">{item.a}</div>}</div>; })}</div><div className="faq-contact"><p>Didn&apos;t find your answer?</p><a href="https://discord.gg/ZZU5xQbv8K" className="btn btn-discord" target="_blank" rel="noreferrer"><Icon name="discord" size={18} /> Ask in Discord</a><Link href="/contact" className="btn btn-ghost">Contact a board member <Icon name="arrow-right" size={16} /></Link></div></section></main></PageShell>;
+  return <section className="section"><div className="container"><h2 className="section-title dark">What we do each semester</h2><div className="value-grid">{[["controller", "Long-Term Projects", "Teams of 4-8 build larger games across a semester or longer timeline. We pair leads with newcomers."], ["sparkle", "Game Jams", "A weekend of caffeine, pixel art and last-minute scope cuts. We run 3 per year."], ["code", "Workshops", "Bring-a-laptop sessions: shaders, level design, music for games, marketing on itch."]].map(([i, t, b]) => <div className="simple-card" key={t}><h3>{t}</h3><p>{b}</p></div>)}</div></div></section>;
 }
 
 export function ContactPage() {
-  const meeting = MEETINGS[0];
+  const [open, setOpen] = useState(0);
   return (
     <PageShell>
-      <main className="page-enter">
-        <section className="contact-hero">
-          <div className="container">
-            
-            <h1>Get in touch.</h1>
-            <p>Discord is the fastest way to reach us. Project channels, meeting updates, and club questions all live there.</p>
-          </div>
-        </section>
-        <section className="section contact-section">
-          <div className="container contact-page-grid">
-            <div className="contact-primary-card">
-              <div className="contact-card-label">Best first stop</div>
-              <h2>Join the Discord</h2>
-              <p>Ask questions, find project teams, get meeting reminders, or just see what people are making this week.</p>
-              <div className="contact-actions">
-                <a href="https://discord.gg/ZZU5xQbv8K" target="_blank" rel="noreferrer" className="btn btn-discord btn-lg"><Icon name="discord" size={20} /> Join Discord</a>
-                <a href="mailto:ugagbc@gmail.com" className="btn btn-ghost btn-lg">Email us <Icon name="mail" size={18} /></a>
-              </div>
+      <main className="page-enter standard-page">
+        <PhotoHero title="FAQ & Contact" />
+        <div className="container help-layout">
+          <section id="questions">
+            <h2 className="section-title dark">Questions</h2>
+            <div className="question-list">
+              {faqs.map((item, i) => (
+                <div key={item.q} className={`faq-item ${open === i ? "open" : ""}`}>
+                  <button type="button" className="faq-q" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
+                    <span>{item.q}</span><span className="faq-icon" />
+                  </button>
+                  {open === i && <div className="faq-a">{item.a}</div>}
+                </div>
+              ))}
             </div>
-            <aside className="contact-side-stack">
-              <div className="contact-note-card">
-                <div className="contact-note-icon"><Icon name="clock" size={22} /></div>
-                <div>
-                  <h3>Come to a meeting</h3>
-                  <p>{meeting.day} · {meeting.time}</p>
-                  <p>{meeting.location}</p>
-                </div>
-              </div>
-              <div className="contact-social-card">
-                <h3 className="social-heading">Follow along</h3>
-                <p className="social-copy">Discord is the hub; socials are for updates and showcases.</p>
-                <div className="social-list">
-                  {SOCIALS.map((s) => (
-                    <a key={s.id} href={s.href} target="_blank" rel="noreferrer" className={`social-row ${s.id === "discord" ? "discord" : ""}`}>
-                      <div className="social-icon-wrap"><Icon name={s.id as IconName} size={20} /></div>
-                      <div><strong>{s.label}</strong><span>{s.handle}</span></div>
-                      <span className="arrow"><Icon name="arrow-up-right" size={18} /></span>
-                    </a>
-                  ))}
-                  <a href="mailto:ugagbc@gmail.com" className="social-row">
-                    <div className="social-icon-wrap"><Icon name="mail" size={20} /></div>
-                    <div><strong>Email</strong><span>ugagbc@gmail.com</span></div>
-                    <span className="arrow"><Icon name="arrow-up-right" size={18} /></span>
-                  </a>
-                </div>
-              </div>
-            </aside>
-          </div>
-        </section>
+          </section>
+          <section id="contact">
+            <h2 className="section-title dark">Get in touch</h2>
+            <div className="social-list">
+              {SOCIALS.map((social) => (
+                <a key={social.id} href={social.href} className={`social-row ${social.id}`}>
+                  <div className="social-icon-wrap"><Icon name={social.id as IconName} size={20} /></div>
+                  <div><strong>{social.label}</strong><span>{social.handle}</span></div>
+                </a>
+              ))}
+              <a href="mailto:ugagbc@gmail.com" className="social-row">
+                <div className="social-icon-wrap"><Icon name="mail" size={20} /></div>
+                <div><strong>Email</strong><span>ugagbc@gmail.com</span></div>
+              </a>
+            </div>
+            <div className="contact-meeting">
+              <h3>Come to a meeting</h3>
+              <p>{MEETING.day}, {MEETING.time}<br />{MEETING.location}</p>
+            </div>
+          </section>
+        </div>
       </main>
     </PageShell>
   );

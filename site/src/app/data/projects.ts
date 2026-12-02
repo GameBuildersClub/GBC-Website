@@ -530,6 +530,32 @@ const projects = [
     "team": 0,
     "itchUrl": "https://mondobe.itch.io/elf-4-dead",
     "itchEmbedUrl": "https://html-classic.itch.zone/html/15914565/index.html"
+  },
+  {
+    "id": 41,
+    "slug": "sandstorm",
+    "title": "Sandstorm",
+    "tagline": "“All will be well in the eye of the storm…”",
+    "description": "Take control of Marsia and the Sandstorm Guild, a group of scavengers in crisis after all their loot was stolen! Talk to your squad, fight for your next meal, and learn their leader’s darkest secrets when Sandstorm releases on Steam!",
+    "semester": "Fall 2026",
+    "kind": "semester",
+    "engine": "godot",
+    "engineVersion": "4.7",
+    "genres": ["Tactics RPG", "Visual Novel"],
+    "image": "/assets/fall-2026-sandstorm.png",
+    "gallery": [
+      "/assets/fall-2026-sandstorm-2.png",
+      "/assets/fall-2026-sandstorm-3.png",
+      "/assets/fall-2026-sandstorm-4.png",
+      "/assets/fall-2026-sandstorm-5.png"
+    ],
+    "releaseStatus": "Coming soon on Steam",
+    "team": 12,
+    "credits": [
+      "C.T. Kimbrough", "Garrett Lowrance", "Sophie Schlecht", "Rawson Blackmon",
+      "Yunho Kim", "Nathan Christie", "Alexandria B.", "Caleb Chatters",
+      "Callaway Bush", "Cahlil Tillett", "Thai Nguyen", "Tyler Black"
+    ]
   }
 ];
 

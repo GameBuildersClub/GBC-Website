@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     url: BASE_URL,
     type: "website",
     locale: "en_US",
-    images: [{ url: OG_IMAGE, width: OG_IMAGE_W, height: OG_IMAGE_H, alt: `${SITE_NAME} — UGA` }],
+    images: [{ url: OG_IMAGE, width: OG_IMAGE_W, height: OG_IMAGE_H, alt: `${SITE_NAME} at UGA` }],
   },
   // Kept for the card format itself — Slack, Discord and others read these tags —
   // but no longer advertises an X account.

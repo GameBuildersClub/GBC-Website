@@ -94,13 +94,13 @@ p { margin: 0; }
   z-index: 50;
   background: #1b1b1b;
   border-bottom: 3px solid var(--c-red);
-  height: 82px;
+  height: 64px;
   box-shadow: 0 10px 0 rgba(189,38,38,0.18), 0 18px 28px rgba(0,0,0,0.18);
 }
 .nav-inner {
-  height: 79px;
-  display: grid;
-  grid-template-columns: minmax(260px, 1fr) auto minmax(220px, 1fr);
+  height: 61px;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
   max-width: 1440px;
   margin: 0 auto;
@@ -212,7 +212,7 @@ p { margin: 0; }
 /* 1100px, not 1000px: the full-size nav needs 1091px, so a lower breakpoint left
    1001-1090px overflowing horizontally (iPad Pro landscape, small laptops). */
 @media (max-width: 1100px) {
-  .nav-inner { grid-template-columns: auto 1fr auto; padding: 0 24px; gap: 18px; }
+  .nav-inner { padding: 0 24px; gap: 18px; }
   .nav-brand { padding-right: 8px; }
   .nav-brand span,
   .nav-social:last-of-type::after { display: none; }
@@ -224,7 +224,6 @@ p { margin: 0; }
   .nav-links { display: none; }
   /* drop the now-empty third column, else its trailing gap unanchors the
      socials/hamburger group from the right edge */
-  .nav-inner { grid-template-columns: auto 1fr; }
 }
 .nav-hamburger {
   display: none;
@@ -319,7 +318,9 @@ p { margin: 0; }
 /* ====== Hero with image carousel ====== */
 .hero-carousel {
   position: relative;
-  height: 686px;
+  display: grid;
+  align-items: center;
+  min-height: min(515px, 64svh);
   overflow: hidden;
   background: #1a1a1a;
 }
@@ -346,7 +347,8 @@ p { margin: 0; }
   z-index: 2;
   max-width: 1440px;
   margin: 0 auto;
-  padding: 96px 100px 0;
+  width: 100%;
+  padding: 28px 100px 54px;
   color: #fff;
 }
 .hero-club-name {
@@ -443,12 +445,11 @@ p { margin: 0; }
    .hero-carousel has overflow:hidden, so a fixed height cut off the CTAs. */
 @media (max-width: 900px) {
   .hero-content, .hero-caption-block { padding-left: 32px; padding-right: 32px; }
-  .hero-carousel { height: auto; min-height: 540px; }
-  .hero-content { padding-top: 100px; padding-bottom: 96px; }
+  .hero-content { padding-block: 26px 48px; }
 }
 @media (max-width: 560px) {
-  .hero-carousel { min-height: 460px; }
-  .hero-content { padding-top: 64px; padding-bottom: 88px; }
+  .hero-carousel { min-height: min(440px, 62svh); }
+  .hero-content { padding: 20px 24px 46px; }
   .hero-caption-block { bottom: 16px; }
 }
 
@@ -1031,11 +1032,15 @@ p { margin: 0; }
   padding: 4px 6px;
   border-radius: 4px;
   letter-spacing: 0.05em;
-  backdrop-filter: blur(4px);
   z-index: 2;
   box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
-.game-card-kind-badge.jam { background: rgba(0, 0, 0, 0.65); }
+.game-card-kind-badge.jam {
+  background: #fff1ad;
+  color: #222;
+  border: 1px solid #222;
+  box-shadow: 2px 2px 0 #222;
+}
 .game-card-kind-badge.semester { background: rgba(189, 38, 38, 0.85); }
 .engine-logo {
   display: grid;
@@ -1126,7 +1131,6 @@ p { margin: 0; }
   inset: 0;
   z-index: 149;
   background: rgba(0,0,0,0.15);
-  backdrop-filter: blur(2px);
 }
 .filters-trigger {
   display: inline-flex;
@@ -1158,7 +1162,7 @@ p { margin: 0; }
 .filter-count-badge {
   background: var(--c-ink);
   color: #fff;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 11px;
   font-weight: 700;
   min-width: 18px;
@@ -1366,7 +1370,7 @@ p { margin: 0; }
 /* ====== Join / How it Works ====== */
 .steps-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   margin-top: 40px;
 }
@@ -1398,46 +1402,6 @@ p { margin: 0; }
   font-size: 15px;
   color: var(--c-ink-2);
   line-height: 1.5;
-}
-
-.meeting-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 18px;
-  margin-top: 36px;
-}
-.meeting-card {
-  background: #FBFAF7;
-  border-radius: 4px;
-  padding: 22px 22px 18px;
-  border: 2px solid var(--c-ink);
-  box-shadow: 5px 5px 0 rgba(34,34,34,0.22);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.meeting-card .kind {
-  font-family: var(--f-body);
-  font-size: 11px;
-  color: var(--c-red);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  font-weight: 500;
-}
-.meeting-card .day {
-  font-family: var(--f-display);
-  font-weight: 500;
-  font-size: 32px;
-  letter-spacing: 0.030em;
-  color: var(--c-ink);
-}
-.meeting-card .time, .meeting-card .location {
-  font-family: var(--f-body);
-  font-size: 14px;
-  color: var(--c-ink-2);
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 /* ====== Game detail page ====== */
@@ -1572,8 +1536,6 @@ p { margin: 0; }
   place-items: center;
   cursor: pointer;
   transition: background 160ms ease;
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
 }
 .gallery-arrow:hover { background: rgba(0,0,0,0.8); }
 .gallery-arrow-prev { left: 12px; }
@@ -1726,7 +1688,7 @@ p { margin: 0; }
 .game-embed-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
 .game-detail-info {
   display: grid;
-  grid-template-columns: 1fr 1.4fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 48px;
   margin-top: 64px;
 }
@@ -2017,7 +1979,7 @@ p { margin: 0; }
 }
 .footer-inner {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 0.7fr;
+  grid-template-columns: 1.4fr 1fr;
   gap: 40px;
   max-width: 1440px;
   margin: 0 auto;
@@ -2122,8 +2084,6 @@ p { margin: 0; }
   background: rgba(255,255,255,0.12);
   border-color: #fff;
   color: #fff;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
 }
 .about-panel-button {
   background: #fff;
@@ -2283,7 +2243,7 @@ p { margin: 0; }
 }
 .photo-hero {
   position: relative;
-  min-height: 340px;
+  min-height: 140px;
   display: grid;
   place-items: center;
   background: var(--c-ink);
@@ -2307,10 +2267,9 @@ p { margin: 0; }
 .photo-hero .container {
   position: relative;
   z-index: 2;
-  padding-top: 50px;
-  padding-bottom: 54px;
+  padding-block: 24px;
 }.photo-hero h1 {
-  font-size: clamp(42px, 6vw, 68px);
+  font-size: 46px;
   max-width: 1000px;
   margin: 0 auto;
   text-transform: uppercase;
@@ -2347,13 +2306,10 @@ p { margin: 0; }
 .value-grid,
 .officer-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 24px;
   margin-top: 32px;
-  /* Caps the row at three cards so a five-person board reads 3 + 2 rather than
-     4 + 1. Done with width instead of a fixed column count because the avatars are
-     aspect-ratio: 1 — wider columns would make every card taller too. */
-  max-width: 912px;
+
 }
 .value-card,
 .simple-card {
@@ -2441,7 +2397,7 @@ p { margin: 0; }
 }
 .red-stats .container {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 40px;
   text-align: center;
   transform: skewY(1deg);
@@ -2550,7 +2506,7 @@ p { margin: 0; }
   }
   .nav-inner {
     height: auto;
-    padding: 14px 24px;
+    padding: 8px 24px;
   }
   .nav-brand img {
     width: 40px;
@@ -2687,7 +2643,6 @@ p { margin: 0; }
 }
 .marquee-item:nth-child(3n) { color: var(--c-red-light); }
 .marquee-item:nth-child(4n) { color: rgba(255,255,255,0.72); }
-.marquee-dot { font-size: 12px; opacity: 0.5; }
 @keyframes marquee-scroll {
   from { transform: translateX(0); }
   to { transform: translateX(-33.333%); }
@@ -2773,7 +2728,7 @@ p { margin: 0; }
 }.hero-club-name {
   display: block;
   max-width: none;
-  font-size: clamp(52px, 6vw, 86px);
+  font-size: 62px;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 0.94;
@@ -2853,10 +2808,119 @@ p { margin: 0; }
 }
 @media (max-width: 600px) {
   /* Tops out near the base rule's floor so there's no jump across the 600px edge. */
-  .hero-club-name { font-size: clamp(44px, 14vw, 56px); }
+  .hero-club-name { font-size: 44px; }
   .hero-word-shift { padding-left: 12px; }
   .hero-word-last { padding-left: 24px; }
   .hero-word-last::after { left: 20px; right: -14px; height: 20px; bottom: -14px; }
   .hero-actions { flex-direction: column; align-items: stretch; }
   .hero-actions .btn { width: 100%; }
+}
+.club-facts { padding-block: 32px; }
+.club-facts p { font-family: var(--f-display); font-size: 24px; text-align: center; }
+.club-facts strong { color: var(--c-red); }
+.value-grid { display: block; }
+.value-grid > :is(.value-card, .simple-card) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  gap: 18px;
+  align-items: baseline;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid currentColor;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 18px 0;
+}
+.values-band .value-card p { color: inherit; }
+.footer-links { flex-direction: row; flex-wrap: wrap; gap: 8px 16px; }
+.footer-inner h5 { font-size: 16px; text-transform: none; letter-spacing: 0; margin-bottom: 8px; }
+.contact-social-card { border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: 0; }
+.game-detail-side .game-synopsis { margin-top: 12px; font-size: 15px; line-height: 1.6; }
+.release-status { display: block; color: var(--c-red-deep); margin-top: 16px; }
+.credit-list { padding: 0; margin: 0; list-style: none; line-height: 1.6; }
+.game-detail-info > section:last-child { grid-column: 1 / -1; }
+@media (max-width: 700px) {
+  .value-grid > :is(.value-card, .simple-card), .steps-list, .officer-grid, .game-detail-info { grid-template-columns: minmax(0, 1fr); }
+  .value-grid > :is(.value-card, .simple-card) { gap: 3px; }
+  .recent-games-row > * { flex-basis: min(330px, 84%); }
+}
+.semester-timeline {
+  --rail: #ad2931;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.semester-timeline li {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  column-gap: 42px;
+  position: relative;
+  padding-bottom: 32px;
+}
+.semester-timeline li:last-child { padding-bottom: 0; }
+.semester-timeline li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 117px;
+  top: 14px;
+  height: 100%;
+  border-left: 2px solid var(--rail);
+}
+.semester-timeline li::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 112px;
+  width: 12px;
+  height: 12px;
+  background: var(--rail);
+}
+.timeline-when { font-family: var(--f-display); font-size: 20px; font-weight: 600; color: var(--c-red-deep); }
+.semester-timeline h3 { font-size: 25px; }
+.semester-timeline p { margin-top: 7px; max-width: 58ch; color: var(--c-ink-2); }
+.timeline-action { display: inline-block; padding-block: 8px; color: var(--c-red-deep); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 600px) {
+  .semester-timeline li { grid-template-columns: 78px minmax(0,1fr); gap: 26px; }
+  .semester-timeline li::after { left: 82px; width: 10px; height: 10px; }
+  .semester-timeline li:not(:last-child)::before { left: 86px; }
+  .timeline-when { font-size: 16px; }
+  .semester-timeline h3 { font-size: 22px; }
+  .hero-actions .btn { padding: 10px 14px; font-size: 16px; }
+}
+@media (max-height: 550px) and (min-width: 600px) {
+  .hero-club-name { font-size: 40px; }
+  .hero-content { padding-block: 16px 30px; }
+  .hero-actions { margin-top: 12px; }
+  .hero-indicator { left: auto; right: 16px; bottom: 0; transform: none; }
+}
+@media (max-width: 600px) and (max-height: 650px) {
+  .hero-club-name { font-size: 38px; }
+  .hero-content { padding-top: 14px; }
+  .hero-actions { margin-top: 16px; }
+}
+.joining-layout, .weekly-meeting, .help-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  align-items: start;
+  gap: clamp(32px, 5%, 72px);
+}
+.joining-intro { max-width: 36ch; margin-top: 28px; }
+.standard-page .meetings-band { padding-block: 32px; background: #f4efe6; }
+.weekly-meeting { align-items: center; }
+.meeting-time { font-family: var(--f-display); font-size: 25px; font-weight: 600; }
+.weekly-meeting p + p { margin-top: 4px; }
+.help-layout { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); padding-block: 56px; }
+.question-list, .help-layout .social-list { margin-top: 36px; }
+.contact-meeting { margin-top: 28px; }
+.contact-meeting h3 { font-size: 24px; margin-bottom: 8px; }
+#how-to-join, #questions { scroll-margin-top: 76px; }
+@media (min-width: 1100px) {
+  .officer-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+  .joining-layout, .weekly-meeting, .help-layout { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .joining-intro { max-width: 58ch; }
+  .help-layout { padding-block: 36px; }
+  .photo-hero { min-height: 104px; }
+  .photo-hero h1 { font-size: 36px; }
 }

@@ -30,7 +30,7 @@ export function pageOg(path: string, title: string, description: string) {
     siteName: SITE_NAME,
     type: "website" as const,
     locale: "en_US",
-    images: [{ url: OG_IMAGE, width: OG_IMAGE_W, height: OG_IMAGE_H, alt: `${SITE_NAME} — UGA` }],
+    images: [{ url: OG_IMAGE, width: OG_IMAGE_W, height: OG_IMAGE_H, alt: `${SITE_NAME} at UGA` }],
   };
 }
 
@@ -45,6 +45,10 @@ type Game = {
   genres: string[];
   image: string | null;
   team: number;
+  credits?: string[];
+  releaseStatus?: string;
+  description?: string;
+  engineVersion?: string;
   itchUrl?: string;
   steamUrl?: string;
 };
@@ -138,7 +142,7 @@ export function gameSchema(game: Game) {
     "@context": "https://schema.org",
     "@type": "VideoGame",
     name: game.title,
-    description: game.tagline,
+    description: game.description ?? game.tagline,
     url: `${BASE_URL}/games/${game.slug}`,
     ...(game.image ? { image: `${BASE_URL}${game.image}` } : {}),
     genre: game.genres,
@@ -147,10 +151,10 @@ export function gameSchema(game: Game) {
     inLanguage: "en",
     author: { "@id": ORG_ID },
     publisher: { "@id": ORG_ID },
-    ...(ENGINE_NAMES[game.engine] ? { gameEngine: ENGINE_NAMES[game.engine] } : {}),
+    ...(ENGINE_NAMES[game.engine] ? { gameEngine: [ENGINE_NAMES[game.engine], game.engineVersion].filter(Boolean).join(" ") } : {}),
     ...(playUrl ? { sameAs: playUrl } : {}),
-    isAccessibleForFree: true,
-    ...(game.team > 0
+    ...(game.releaseStatus ? {} : { isAccessibleForFree: true }),
+    ...(game.credits ? { contributor: game.credits.map((name) => ({ "@type": "Person", name })) } : game.team > 0
       ? { contributor: { "@type": "Organization", name: `${SITE_NAME} team of ${game.team}` } }
       : {}),
   };

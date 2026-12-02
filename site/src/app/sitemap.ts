@@ -4,7 +4,7 @@ import { BASE_URL } from "./lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  const staticRoutes = ["", "/games", "/about", "/how-it-works", "/frequently-asked-questions", "/contact"];
+  const staticRoutes = ["", "/games", "/about", "/contact"];
   const games = (projectsData as { slug: string }[]).map((g) => ({
     url: `${BASE_URL}/games/${g.slug}`,
     lastModified: now,

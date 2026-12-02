@@ -63,10 +63,8 @@ each semester. Engines used include Godot, Unity, and Unreal Engine.
 
 - [Home](${BASE_URL}/): Club overview, recent releases, and how to join.
 - [Games](${BASE_URL}/games): Searchable catalog of all ${games.length} club games, filterable by semester, engine, and play type.
-- [About](${BASE_URL}/about): Club history, values, and the current officer board.
-- [How It Works](${BASE_URL}/how-it-works): Joining, the semester timeline, meeting schedule, and what the club does.
-- [FAQ](${BASE_URL}/frequently-asked-questions): Common questions about experience, commitment, engines, and fees.
-- [Contact](${BASE_URL}/contact): Discord, Instagram, and email.
+- [About](${BASE_URL}/about): Club history, board, meeting schedule, and semester timeline.
+- [FAQ & Contact](${BASE_URL}/contact): Common questions and ways to reach the club.
 
 ## Games (${games.length})
 
