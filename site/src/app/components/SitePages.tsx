@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback, useSyncExternalStore } from "react";
 import projectsData from "../data/projects";
 import faqs from "../data/faqs";
 
@@ -264,16 +264,78 @@ const SORT_OPTIONS: { id: SortOrder; label: string }[] = [
   { id: "za", label: "Z → A" },
 ];
 
+const FILTER_VALUES = {
+  engine: ENGINES.map((option) => option.id),
+  semester: SEMESTERS,
+  format: KINDS.map((option) => option.id),
+  play: PLAY_TYPES.map((option) => option.id),
+  store: STORES.map((option) => option.id),
+};
+type FilterKey = keyof typeof FILTER_VALUES;
+const filterSlug = (value: string) => value.toLowerCase().replaceAll(" ", "-");
+
+function readCatalogQuery(query: string) {
+  const params = new URLSearchParams(query);
+  const selected = (key: FilterKey) => {
+    const values = new Set(params.getAll(key));
+    return new Set(FILTER_VALUES[key].filter((value) => values.has(filterSlug(value))));
+  };
+  return {
+    search: params.get("q") ?? "",
+    sort: SORT_OPTIONS.find((option) => option.id === params.get("sort"))?.id ?? "recent",
+    engines: selected("engine"),
+    semesters: selected("semester"),
+    kinds: selected("format"),
+    playTypes: selected("play"),
+    stores: selected("store"),
+  };
+}
+
+const catalogChange = "gbc:catalog-change";
+const currentQuery = () => window.location.search;
+const serverQuery = () => "";
+
+function subscribeToQuery(update: () => void) {
+  window.addEventListener("popstate", update);
+  window.addEventListener(catalogChange, update);
+  return () => {
+    window.removeEventListener("popstate", update);
+    window.removeEventListener(catalogChange, update);
+  };
+}
+
+function updateQuery(change: (params: URLSearchParams) => void, replace = false) {
+  const url = new URL(window.location.href);
+  change(url.searchParams);
+  if (url.href !== window.location.href) {
+    if (replace) window.history.replaceState(null, "", url);
+    else window.history.pushState(null, "", url);
+    window.dispatchEvent(new Event(catalogChange));
+  }
+}
+
 export function GamesPage() {
-  const [search, setSearch] = useState("");
-  const [engines, setEngines] = useState(new Set<string>());
-  const [semesters, setSemesters] = useState(new Set<string>());
-  const [kinds, setKinds] = useState(new Set<string>());
-  const [playTypes, setPlayTypes] = useState(new Set<string>());
-  const [stores, setStores] = useState(new Set<string>());
-  const [sort, setSort] = useState<SortOrder>("recent");
+  const query = useSyncExternalStore(subscribeToQuery, currentQuery, serverQuery);
+  const { search, sort, engines, semesters, kinds, playTypes, stores } = useMemo(() => readCatalogQuery(query), [query]);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const toggle = (set: Set<string>, setter: (s: Set<string>) => void, val: string) => { const next = new Set(set); if (next.has(val)) { next.delete(val); } else { next.add(val); } setter(next); };
+  const lastSearchEdit = useRef<string | null>(null);
+  const setSearch = (value: string) => {
+    const replace = lastSearchEdit.current === window.location.href;
+    updateQuery((params) => {
+      if (value) params.set("q", value);
+      else params.delete("q");
+    }, replace);
+    lastSearchEdit.current = window.location.href;
+  };
+  const setSort = (order: SortOrder) => updateQuery((params) => {
+    if (order === "recent") params.delete("sort");
+    else params.set("sort", order);
+  });
+  const toggle = (key: FilterKey, value: string) => updateQuery((params) => {
+    const slug = filterSlug(value);
+    if (params.getAll(key).includes(slug)) params.delete(key, slug);
+    else params.append(key, slug);
+  });
   const matchesSearch = (g: Game, term: string) => {
     if (!term) return true;
     const haystack = `${g.title} ${g.tagline} ${g.genres.join(" ")}`.toLowerCase();
@@ -312,7 +374,10 @@ export function GamesPage() {
   const withoutPlayType = useMemo(() => SORTED_GAMES.filter((g) => (!engines.size || engines.has(g.engine)) && (!semesters.size || (g.semesters ?? [g.semester]).some((s) => semesters.has(s))) && (!kinds.size || kinds.has(g.kind)) && (!stores.size || gameStores(g).some((s) => stores.has(s))) && matchesSearch(g, search)), [engines, semesters, kinds, stores, search]);
   const withoutStore = useMemo(() => SORTED_GAMES.filter((g) => (!engines.size || engines.has(g.engine)) && (!semesters.size || (g.semesters ?? [g.semester]).some((s) => semesters.has(s))) && (!kinds.size || kinds.has(g.kind)) && (!playTypes.size || gamePlayTypes(g).some((t) => playTypes.has(t))) && matchesSearch(g, search)), [engines, semesters, kinds, playTypes, search]);
   const hasFilters = filterCount > 0;
-  const reset = () => { setSearch(""); setEngines(new Set()); setSemesters(new Set()); setKinds(new Set()); setPlayTypes(new Set()); setStores(new Set()); snapVisible(24); };
+  const reset = () => updateQuery((params) => {
+    params.delete("q");
+    for (const key of Object.keys(FILTER_VALUES)) params.delete(key);
+  });
   useEffect(() => { snapVisible(24); }, [search, engines, semesters, kinds, playTypes, stores, sort, snapVisible]);
   useEffect(() => {
     const handleResize = () => {
@@ -336,15 +401,15 @@ export function GamesPage() {
             <button type="button" className="sidebar-close" aria-label="Close filters" onClick={() => setFiltersOpen(false)}><Icon name="x" size={18} /></button>
           </div>
           <div className="sidebar-body">
-            <FilterGroup title="Game Engine" items={ENGINES.map((e) => ({ id: e.id, label: e.label, count: withoutEngine.filter((g) => g.engine === e.id).length, icon: e.icon }))} active={engines} onToggle={(v) => toggle(engines, setEngines, v)} />
+            <FilterGroup title="Game Engine" items={ENGINES.map((e) => ({ id: e.id, label: e.label, count: withoutEngine.filter((g) => g.engine === e.id).length, icon: e.icon }))} active={engines} onToggle={(v) => toggle("engine", v)} />
             <hr className="filter-divider" />
-            <FilterGroup title="Semester" items={SEMESTERS.map((s) => ({ id: s, label: s, count: withoutSemester.filter((g) => (g.semesters ?? [g.semester]).includes(s)).length }))} active={semesters} onToggle={(v) => toggle(semesters, setSemesters, v)} />
+            <FilterGroup title="Semester" items={SEMESTERS.map((s) => ({ id: s, label: s, count: withoutSemester.filter((g) => (g.semesters ?? [g.semester]).includes(s)).length }))} active={semesters} onToggle={(v) => toggle("semester", v)} />
             <hr className="filter-divider" />
-            <FilterGroup title="Format" items={KINDS.map((k) => ({ id: k.id, label: k.label, count: withoutKind.filter((g) => g.kind === k.id).length }))} active={kinds} onToggle={(v) => toggle(kinds, setKinds, v)} />
+            <FilterGroup title="Format" items={KINDS.map((k) => ({ id: k.id, label: k.label, count: withoutKind.filter((g) => g.kind === k.id).length }))} active={kinds} onToggle={(v) => toggle("format", v)} />
             <hr className="filter-divider" />
-            <FilterGroup title="Play Type" items={PLAY_TYPES.map((t) => ({ id: t.id, label: t.label, count: withoutPlayType.filter((g) => gamePlayTypes(g).includes(t.id)).length }))} active={playTypes} onToggle={(v) => toggle(playTypes, setPlayTypes, v)} />
+            <FilterGroup title="Play Type" items={PLAY_TYPES.map((t) => ({ id: t.id, label: t.label, count: withoutPlayType.filter((g) => gamePlayTypes(g).includes(t.id)).length }))} active={playTypes} onToggle={(v) => toggle("play", v)} />
             <hr className="filter-divider" />
-            <FilterGroup title="Store" items={STORES.map((s) => ({ id: s.id, label: s.label, count: withoutStore.filter((g) => gameStores(g).includes(s.id)).length }))} active={stores} onToggle={(v) => toggle(stores, setStores, v)} />
+            <FilterGroup title="Store" items={STORES.map((s) => ({ id: s.id, label: s.label, count: withoutStore.filter((g) => gameStores(g).includes(s.id)).length }))} active={stores} onToggle={(v) => toggle("store", v)} />
             {hasFilters && <button type="button" onClick={reset} className="clear-filters"><Icon name="x" size={14} /> Clear all</button>}
           </div>
         </aside>
@@ -357,13 +422,13 @@ export function GamesPage() {
               <button type="button" className="filters-trigger mobile-trigger" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(true)}>
                 <Icon name="menu" size={15} /> Filters{filterCount > 0 && <span className="filter-count-badge">{filterCount}</span>}
               </button>
-              <div className="search-bar"><Icon name="search" size={20} /><input value={search} onChange={(e) => { setSearch(e.target.value); }} placeholder="Search games (comma-separated)" aria-label="Search games" />{search && <button type="button" onClick={() => { setSearch(""); }} aria-label="Clear search"><Icon name="x" size={16} /></button>}</div>
+              <div className="search-bar"><Icon name="search" size={20} /><input value={search} onChange={(e) => setSearch(e.target.value)} onBlur={() => { lastSearchEdit.current = null; }} placeholder="Search games (comma-separated)" aria-label="Search games" />{search && <button type="button" onClick={() => { setSearch(""); }} aria-label="Clear search"><Icon name="x" size={16} /></button>}</div>
             </div>
           </div>
           <div className="results-meta">
             <span>{filtered.length === 0 ? "No games found" : `Showing ${shown.length} of ${filtered.length}`}</span>
             <div className="results-meta-right">
-              <span>Sort</span>{SORT_OPTIONS.map((o) => <button type="button" key={o.id} className={`page-size-btn ${sort === o.id ? "active" : ""}`} onClick={() => { setSort(o.id); }}>{o.label}</button>)}
+              <span>Sort</span>{SORT_OPTIONS.map((o) => <button type="button" key={o.id} aria-pressed={sort === o.id} className={`page-size-btn ${sort === o.id ? "active" : ""}`} onClick={() => { setSort(o.id); }}>{o.label}</button>)}
             </div>
           </div>
           {filtered.length ? <>
@@ -498,7 +563,7 @@ export function GameDetailPage({ slug }: { slug: string }) {
 
 function FilterGroup({ title, items, active, onToggle }: { title: string; items: { id: string; label: string; count: number; icon?: string | null }[]; active: Set<string>; onToggle: (id: string) => void }) {
   const [open, setOpen] = useState(true);
-  return <div className="filter-group"><button type="button" aria-expanded={open} className={`filter-group-head ${open ? "open" : ""}`} onClick={() => setOpen(!open)}><span className="arrow"><Icon name="chevron-right" size={12} stroke={3} /></span>{title}</button>{open && <div className="filter-options">{items.filter((i) => i.count > 0).map((i) => <button type="button" key={i.id} className={`filter-option ${active.has(i.id) ? "active" : ""}`} onClick={() => onToggle(i.id)}>{i.icon && <span className="filter-icon"><Image src={i.icon} alt="" width={16} height={16} /></span>}<span className="label">{i.label}</span><span className="badge">{i.count}</span></button>)}</div>}</div>;
+  return <div className="filter-group"><button type="button" aria-expanded={open} className={`filter-group-head ${open ? "open" : ""}`} onClick={() => setOpen(!open)}><span className="arrow"><Icon name="chevron-right" size={12} stroke={3} /></span>{title}</button>{open && <div className="filter-options">{items.filter((i) => i.count > 0 || active.has(i.id)).map((i) => <button type="button" key={i.id} aria-pressed={active.has(i.id)} className={`filter-option ${active.has(i.id) ? "active" : ""}`} onClick={() => onToggle(i.id)}>{i.icon && <span className="filter-icon"><Image src={i.icon} alt="" width={16} height={16} /></span>}<span className="label">{i.label}</span><span className="badge">{i.count}</span></button>)}</div>}</div>;
 }
 
 export function AboutPage() {
